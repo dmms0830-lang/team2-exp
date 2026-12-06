@@ -62,6 +62,13 @@ ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
 .legend{display:flex;gap:18px;align-items:center;margin:10px 0;flex-wrap:wrap}
 .legend .ic svg{width:40px;height:40px}
 #howTitle:empty{display:none}
+.points{display:grid;gap:10px;margin:18px 0 12px}.points>div{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:start;background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.points span{font-size:24px;grid-row:span 2;line-height:1.3}.points b{font-size:16px}.points em{font-style:normal;font-size:14px;color:var(--mute)}.points>div>button,.points>div>#handGuide{grid-column:2}
+#handGuide .gd{margin:8px 0 0!important;max-width:320px!important}
+details.more{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#11151a}details.more summary{cursor:pointer;color:var(--mute);font-size:14px}details.more[open] summary{margin-bottom:8px}details.more h3{font-size:14px;margin:12px 0 4px}
+.chk.all{margin-bottom:8px;background:#1a2029}
+.abcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}.abcards>div{background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.abcards svg{width:100%;height:auto;display:block;margin-bottom:8px}.abcards b{display:block;font-size:16px}.abcards em{font-style:normal;font-size:13px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.tiles>div{background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:12px}.tiles em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-bottom:4px}.tiles b{display:block;font-size:19px}
 .tcard{text-align:center;padding:6px 0 0}
 .tcard .dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}.tcard .dots i{width:7px;height:7px;border-radius:99px;background:#39414c}.tcard .dots i.on{width:22px;background:#e9edf2}
 .tcard .tag{display:inline-block;font-size:13px;color:var(--mute);background:#1f262f;border-radius:99px;padding:3px 12px;margin-bottom:12px}
@@ -150,10 +157,15 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 
 <!-- 1. consent -->
 <section id="vConsent" class="panel hide">
-  <h1>뒷좌석 아이 확인 화면 연구 참여 안내</h1>
-  <p class="mute small">한양대학교 경험평가방법론 수업 2조 과제 · 참여자 번호 <b id="cPid"></b></p>
-  <div class="warn" style="margin-bottom:14px"><b>운전 중에는 절대 참여하지 마세요.</b> 집 안에서 PC 앞 의자에 앉아 진행합니다.</div>
-  <h3>무엇을 하나요</h3>
+  <div class="tcard" style="padding-top:4px"><div class="tag">한양대 경험평가방법론 2조 · <b id="cPid"></b></div>
+  <h1>아이 확인 화면 비교 실험에<br>참여해 주세요</h1><p class="sub">PC에서 혼자 진행 · 약 15~20분</p></div>
+  <div class="points">
+    <div><span>🚗</span><b>운전 중에는 참여하지 마세요</b><em>집에서 PC 앞에 앉아 진행해요</em></div>
+    <div><span>🔊</span><b>아이 울음소리가 나와요</b><em>소리 크기는 시작 전에 맞출 수 있어요</em></div>
+    <div><span>🔒</span><b>이름·연락처는 받지 않아요</b><em>참여자 번호로만 저장되고, 과제가 끝나면 폐기해요</em></div>
+    <div><span>✋</span><b>언제든 그만둘 수 있어요</b><em>창을 닫으면 끝, 불이익은 없어요</em></div>
+  </div>
+  <details class="more"><summary>자세히 보기 · 기록 항목, 음성 변환, 문의처</summary><div class="small"><h3>무엇을 하나요</h3>
   <p>차량 중앙 화면에서 뒷좌석 아이 상태를 확인하는 두 가지 방식(실시간 영상 / 요약 아이콘)을 운전석 시점 화면에서 직접 써 보고 비교합니다. 약 15~20분 걸립니다.</p>
   <h3>무엇을 기록하나요</h3>
   <ul class="small">
@@ -169,27 +181,26 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
     <li>언제든 창을 닫아 중단할 수 있으며 불이익은 없습니다. 참여자 번호를 알려 주시면 기록을 지워 드립니다.</li>
     <li>기록은 수업 과제 분석에만 쓰고, 과제가 끝나면 폐기합니다.</li>
   </ul>
-  <p class="small mute">문의: 010-3912-6875</p>
+  <p class="small mute">문의: 010-3912-6875</p></div></details>
+  <label class="chk all"><input type="checkbox" id="consentAll"><span><b>아래 내용에 모두 동의해요</b></span></label>
   <div class="stack" id="consentBox">
-    <label class="chk"><input type="checkbox" data-c="purpose"><span>연구 목적과 진행 방법을 읽고 이해했습니다.</span></label>
-    <label class="chk"><input type="checkbox" data-c="data"><span>위 항목이 기록되고 과제 분석에 쓰이는 데 동의합니다.</span></label>
-    <label class="chk"><input type="checkbox" data-c="sound"><span>울음소리가 포함되며, 언제든 중단할 수 있음을 알고 있습니다.</span></label>
-    <label class="chk"><input type="checkbox" data-c="safety"><span>운전 중이 아니며, PC 앞에 앉아서 참여합니다.</span></label>
+    <label class="chk"><input type="checkbox" data-c="purpose"><span>진행 방법을 이해했어요</span></label>
+    <label class="chk"><input type="checkbox" data-c="data"><span>기록이 과제 분석에 쓰이는 데 동의해요</span></label>
+    <label class="chk"><input type="checkbox" data-c="sound"><span>울음소리가 나오고, 언제든 멈출 수 있음을 알아요</span></label>
+    <label class="chk"><input type="checkbox" data-c="safety"><span>운전 중이 아니고, PC 앞에 앉아 있어요</span></label>
   </div>
   <div class="btnrow"><button class="pri" id="btnConsent" disabled>동의하고 시작</button></div>
 </section>
 
 <!-- 2. device & posture -->
 <section id="vDevice" class="panel hide">
-  <h2>소리 · 자세 · 화면 확인</h2>
-  <p>아래 버튼을 눌러 알림음이 들리는지 확인하고, 편안하게 들리도록 볼륨을 맞춰 주세요.</p>
-  <button id="btnSound" style="width:100%">🔊 알림음 들어 보기</button>
-  <h3>자세</h3>
-  <p>의자에 기대어 화면에서 <b>팔 길이(약 60cm)</b>만큼 떨어져 앉고, 손은 아래 그림처럼 둡니다.</p>
-  <div id="handGuide"></div>
-  <h3>화면</h3>
-  <p class="small mute">실험 중에는 화면 전체를 씁니다. 다음 버튼을 누르면 전체 화면으로 바뀝니다.</p>
-  <div class="prog"><i id="loadBar"></i></div>
+  <div class="tcard" style="padding-top:4px"><h1>시작 전에<br>3가지만 확인해요</h1></div>
+  <div class="points">
+    <div><span>🔊</span><b>소리가 잘 들리나요?</b><em>버튼을 눌러 알림음을 듣고 볼륨을 맞춰 주세요</em><button id="btnSound" style="margin-top:8px;width:100%">🔊 알림음 들어 보기</button></div>
+    <div><span>🪑</span><b>화면에서 팔 길이만큼 떨어져 앉아요</b><em>손은 그림처럼 두고, 실험 내내 유지해요</em><div id="handGuide"></div></div>
+    <div><span>⛶</span><b>전체 화면으로 진행해요</b><em>다음을 누르면 자동으로 바뀌어요</em></div>
+  </div>
+  <div class="prog" style="margin-top:12px"><i id="loadBar"></i></div>
   <p class="small mute" id="loadTxt" style="margin-top:6px">0%</p>
   <div class="btnrow"><button class="pri" id="btnDevice" disabled>소리 확인 후 다음</button></div>
 </section>
@@ -213,13 +224,10 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 <!-- 4. intro of A/B + preference -->
 <section id="vPref" class="panel hide">
   <h2 id="prefTitle">어떤 화면을 원하시나요?</h2>
-  <div id="prefIntro">
-    <p>차량 중앙 화면으로 뒷좌석 아이를 확인하는 방식이 두 가지 있습니다.</p>
-    <ul>
-      <li><b>A. 실시간 영상</b>: 뒷좌석 카메라 영상이 화면 전체에 나옵니다.</li>
-      <li><b>B. 요약 아이콘</b>: 화면 오른쪽 위에 벨트·자세·수면 아이콘 3개가 나오고, 상태가 바뀐 아이콘만 색이 바뀌며 알림음이 울립니다.</li>
-    </ul>
-  </div>
+  <div id="prefIntro"><div class="abcards">
+    <div><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="8" fill="#3b4652"/><circle cx="80" cy="34" r="14" fill="#c99a7a"/><rect x="62" y="50" width="36" height="32" rx="7" fill="#33465e"/></svg><b>A · 실시간 영상</b><em>뒷좌석 카메라 영상이 그대로</em></div>
+    <div><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="8" fill="#151b22"/><rect width="160" height="26" rx="8" fill="#0e1217"/><circle cx="104" cy="13" r="6" fill="#ff9f1c"/><circle cx="122" cy="13" r="6" fill="#6b7684"/><circle cx="140" cy="13" r="6" fill="#6b7684"/></svg><b>B · 요약 아이콘</b><em>벨트·자세·수면 아이콘 3개<br>바뀌면 주황색 + 알림음</em></div>
+  </div></div>
   <p id="prefQ">출고할 때 기본으로 켜져 있는 화면으로, 둘 중 무엇을 더 원하시나요?</p>
   <div class="scale" id="prefScale"></div>
   <div class="ends"><span>B 아이콘을<br>강하게 원함</span><span>A 영상을<br>강하게 원함</span></div>
@@ -251,7 +259,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 <section id="vOpen" class="panel hide">
   <h2 id="openTitle"></h2>
   <p id="openQ"></p>
-  <p class="small mute" id="openHint">구체적인 장면을 예로 들어 편하게 말씀해 주세요. 마이크 버튼을 누르고 말하면 글자로 바뀝니다. 바뀐 글자는 직접 고칠 수 있고, 자판으로 써도 됩니다.</p>
+  <p class="small mute" id="openHint">🎤 누르고 말하면 글자로 바뀌어요 · 고쳐 써도, 자판으로 써도 돼요</p>
   <div class="row" style="margin-bottom:8px"><button class="mic" id="btnMic">🎤 말하기</button><span class="small mute" id="micState"></span></div>
   <textarea id="openTxt" rows="6" placeholder="여기에 답이 들어갑니다"></textarea>
   <div class="btnrow"><button id="btnOpenBack" style="flex:0 0 30%">← 이전 질문</button><button class="pri" id="btnOpen" disabled>다음</button></div>
@@ -343,7 +351,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-06o-toss';
+const VERSION='2026-12-06p-toss2';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
 const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
@@ -368,9 +376,9 @@ const OPEN_QS=[
   ()=>'아이가 우는 장면에서는 무엇을 보고, 또 무엇을 듣고 판단하셨나요?',
   /* 4·5: 본인 기록을 보여 주고 묻는 질문(회상 발화 대체). 정량 응답이 모두 끝난 뒤에만 나온다 */
   ()=>{const a=recStats('A'),b=recStats('B');
-    return `<div class="warn small" style="margin-bottom:10px">방금 기록: 아이에게 일이 생긴 장면에서 중앙 화면을 본 시간은 장면당 평균 <b>A 영상 ${a.tot}초</b>, <b>B 아이콘 ${b.tot}초</b>였습니다. 아무 일도 일어나기 전에 화면을 본 비율은 <b>A ${a.pre}%</b>, <b>B ${b.pre}%</b>였습니다.</div>두 화면에서 중앙 화면을 본 방식이 이렇게 ${a.tot>b.tot?'A 영상에서 더 길었는데':a.tot<b.tot?'B 아이콘에서 더 길었는데':'비슷했는데'}, 각각 <b>무엇을 확인하려고</b> 보셨나요? 아무 일이 없을 때도 본 이유가 있다면 말씀해 주세요.`},
+    return `<div class="tiles"><div><em>화면 본 시간 · 장면당</em><b>A ${a.tot}초</b><b>B ${b.tot}초</b></div><div><em>아무 일 없을 때 본 비율</em><b>A ${a.pre}%</b><b>B ${b.pre}%</b></div></div>두 화면에서 중앙 화면을 본 방식이 이렇게 ${a.tot>b.tot?'A 영상에서 더 길었는데':a.tot<b.tot?'B 아이콘에서 더 길었는데':'비슷했는데'}, 각각 <b>무엇을 확인하려고</b> 보셨나요? 아무 일이 없을 때도 본 이유가 있다면 말씀해 주세요.`},
   ()=>{const a=recStats('A'),b=recStats('B');
-    return `<div class="warn small" style="margin-bottom:10px">방금 기록: 앞차 브레이크등을 놓친 횟수는 <b>A 영상 ${a.miss}번</b>(제시 ${a.shown}번 중), <b>B 아이콘 ${b.miss}번</b>(제시 ${b.shown}번 중)이었습니다. 그중 중앙 화면을 보다가 놓친 것은 A ${a.missGl}번, B ${b.missGl}번입니다.</div>중앙 화면을 보는 동안 <b>도로를 놓칠까 봐 신경 쓰인 순간</b>이 있었나요? 어느 화면에서, 어떤 장면에서 그랬는지 구체적으로 말씀해 주세요.`}];
+    return `<div class="tiles"><div><em>놓친 브레이크등</em><b>A ${a.miss} / ${a.shown}번</b><b>B ${b.miss} / ${b.shown}번</b></div><div><em>그중 화면 보다가 놓침</em><b>A ${a.missGl}번</b><b>B ${b.missGl}번</b></div></div>중앙 화면을 보는 동안 <b>도로를 놓칠까 봐 신경 쓰인 순간</b>이 있었나요? 어느 화면에서, 어떤 장면에서 그랬는지 구체적으로 말씀해 주세요.`}];
 const OPEN_ORDER=[0,3,4,1,2]; // 화면에 나오는 순서: 선호 이유 → 기록 질문 2개 → 장면 → 울음
 function recStats(cond){
   const rows=S.rows.filter(r=>!r.practice&&r.cond===cond);
@@ -454,7 +462,8 @@ $('btnPick').onclick=()=>{initParticipant($('pickId').value);startConsent()};
 
 /* ===== 1. 동의 ===== */
 function startConsent(){$('cPid').textContent=P.pid;show('vConsent')}
-$('consentBox').onchange=()=>{$('btnConsent').disabled=[...document.querySelectorAll('#consentBox input')].some(x=>!x.checked)};
+$('consentBox').onchange=()=>{const all=[...document.querySelectorAll('#consentBox input')].every(x=>x.checked);$('btnConsent').disabled=!all;$('consentAll').checked=all};
+$('consentAll').onchange=e=>{document.querySelectorAll('#consentBox input').forEach(x=>x.checked=e.target.checked);$('consentBox').onchange()};
 $('btnConsent').onclick=()=>{
   P.consent=[...document.querySelectorAll('#consentBox input')].map(x=>x.dataset.c).join('|');P.consent_at=now();
   unlockAudio();preload();$('handGuide').innerHTML=handGuideHTML();show('vDevice');send('consent');
