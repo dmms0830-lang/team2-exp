@@ -225,12 +225,12 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 <section id="vPref" class="panel hide">
   <h2 id="prefTitle">어떤 화면을 원하시나요?</h2>
   <div id="prefIntro"><div class="abcards">
-    <div><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="8" fill="#3b4652"/><circle cx="80" cy="34" r="14" fill="#c99a7a"/><rect x="62" y="50" width="36" height="32" rx="7" fill="#33465e"/></svg><b>A · 실시간 영상</b><em>뒷좌석 카메라 영상이 그대로</em></div>
-    <div><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="8" fill="#151b22"/><rect width="160" height="26" rx="8" fill="#0e1217"/><circle cx="104" cy="13" r="6" fill="#ff9f1c"/><circle cx="122" cy="13" r="6" fill="#6b7684"/><circle cx="140" cy="13" r="6" fill="#6b7684"/></svg><b>B · 요약 아이콘</b><em>벨트·자세·수면 아이콘 3개<br>바뀌면 주황색 + 알림음</em></div>
+    <div><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="8" fill="#3b4652"/><circle cx="80" cy="34" r="14" fill="#c99a7a"/><rect x="62" y="50" width="36" height="32" rx="7" fill="#33465e"/></svg><b>영상 화면</b><em>뒷좌석 카메라 영상이 그대로</em></div>
+    <div><svg viewBox="0 0 160 90"><rect width="160" height="90" rx="8" fill="#151b22"/><rect width="160" height="26" rx="8" fill="#0e1217"/><circle cx="104" cy="13" r="6" fill="#ff9f1c"/><circle cx="122" cy="13" r="6" fill="#6b7684"/><circle cx="140" cy="13" r="6" fill="#6b7684"/></svg><b>아이콘 화면</b><em>벨트·자세·수면 아이콘 3개<br>바뀌면 주황색 + 알림음</em></div>
   </div></div>
   <p id="prefQ">출고할 때 기본으로 켜져 있는 화면으로, 둘 중 무엇을 더 원하시나요?</p>
   <div class="scale" id="prefScale"></div>
-  <div class="ends"><span>B 아이콘을<br>강하게 원함</span><span>A 영상을<br>강하게 원함</span></div>
+  <div class="ends"><span>아이콘 화면을<br>강하게 원함</span><span>영상 화면을<br>강하게 원함</span></div>
   <div class="btnrow"><button id="btnPrefBack" style="flex:0 0 30%">← 이전</button><button class="pri" id="btnPref" disabled>다음</button></div>
 </section>
 
@@ -342,7 +342,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
   <div id="roadMask"><span>중앙 화면을 보는 중 · 앞이 보이지 않습니다</span></div>
   <button id="done" disabled>확인</button>
   <span class="pill" id="trialInfo"></span>
-  <span id="fb"></span><span id="keyTip">브레이크등 → <b>스페이스바</b> · 중앙 화면 보기 → <b>↓ 누르고 있기</b> · 아이 상태 변화 → <b>Enter</b></span>
+  <span id="fb"></span><span id="keyTip"><b>Space</b> 브레이크등 · <b>↓ 꾹</b> 아이 화면 · <b>Enter</b> 상태 변화</span>
  </div>
 </section>
 
@@ -351,7 +351,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-06q-toss2';
+const VERSION='2026-12-06r-polish';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
 const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
@@ -466,7 +466,7 @@ $('consentBox').onchange=()=>{const all=[...document.querySelectorAll('#consentB
 $('consentAll').onchange=e=>{document.querySelectorAll('#consentBox input').forEach(x=>x.checked=e.target.checked);$('consentBox').onchange()};
 $('btnConsent').onclick=()=>{
   P.consent=[...document.querySelectorAll('#consentBox input')].map(x=>x.dataset.c).join('|');P.consent_at=now();
-  unlockAudio();preload();$('handGuide').innerHTML=handGuideHTML();show('vDevice');send('consent');
+  unlockAudio();preload();guardUnload(true);$('handGuide').innerHTML=handGuideHTML();show('vDevice');send('consent');
 };
 
 /* ===== 2. 기기·소리·영상 미리 받기 ===== */
@@ -492,7 +492,7 @@ $('age').onchange=()=>{P.age=$('age').value||null;eligOk()};
 function eligOk(){$('btnElig').disabled=!(P.drive3!=null&&P.child!=null&&P.age)}
 $('btnElig').onclick=()=>{
   P.eligible=(P.drive3===1&&P.child===1)?1:0;
-  if(!P.eligible){P.finished_at=now();P.flags='ineligible';send('ineligible');show('vInelig');return}
+  if(!P.eligible){P.finished_at=now();P.flags='ineligible';send('ineligible');(guardUnload(false),show('vInelig'));return}
   prefStage='pre';showPref();
 };
 
@@ -577,10 +577,10 @@ function howCond(cond,practice,block,start,pre){
   const runDemo=()=>{unlockAudio();const b=$('dB');if(!b)return;b.className='ic';setTimeout(()=>{if(!$('dB'))return;b.className='ic alert blink';chime()},800)};
   const quiet={tag,t:'이번 연습엔<br>아무 일도 없어요',s:'↓로 몇 번 보기만 하고, Enter는 누르지 마세요<br>10초 뒤 자동으로 끝나요',v:KCHIPS};
   let cards;
-  if(practice&&A)cards=[{tag,t:'A · 영상 화면',s:'뒷좌석 카메라 영상이 그대로 나와요<br>알림은 없으니 직접 보고 판단해요',v:svOnly(gEnter('A'))},quiet];
-  else if(practice)cards=[{tag,t:'B · 아이콘 화면',s:'아이콘 3개가 아이 상태를 알려줘요',v:legend},
+  if(practice&&A)cards=[{tag,t:'영상 화면',s:'뒷좌석 카메라 영상이 그대로 나와요<br>알림은 없으니 직접 보고 판단해요',v:svOnly(gEnter('A'))},quiet];
+  else if(practice)cards=[{tag,t:'아이콘 화면',s:'아이콘 3개가 아이 상태를 알려줘요',v:legend},
     {tag,t:'바뀐 아이콘은<br><span style="color:var(--amb)">주황색</span>으로 깜빡여요',s:'알림음도 한 번 울려요',v:demo,on:runDemo},quiet];
-  else cards=[{tag,t:A?'A · 영상 화면':'B · 아이콘 화면',s:'장면 5개 · 아무 일 없는 장면도 있어요',v:KCHIPS}];
+  else cards=[{tag,t:A?'영상 화면':'아이콘 화면',s:'장면 5개 · 아무 일 없는 장면도 있어요',v:KCHIPS}];
   if(pre)cards.unshift(pre);
   cardFlow(cards,start,practice?'연습 시작':'시작');
 }
@@ -631,7 +631,7 @@ function runRoadPractice(){
   loopFn=t=>{if(t-t0>15000){stopLoop();roadStop();$('display').style.visibility='';$('done').classList.remove('hide');
     S.roadPractice={shown:R.shown,hit:R.hit,false:R.false};
     if((R.hit<R.shown-1||R.false>2)&&!S.roadRetry){S.roadRetry=1;cardFlow([{tag:'연습 1 / 3',t:'한 번만 더 해볼게요',s:`${R.shown}번 중 ${R.hit}번 성공 · 꺼져 있을 때 ${R.false}번 눌렀어요<br><b>켜졌을 때만</b> Space를 눌러 주세요`,v:svOnly(gBrake())}],()=>runRoadPractice(),'다시 연습');return}
-    howCond('A',true,0,()=>runTrial({cond:'A',block:0,key:'P'},afterPracticeA),{t:'좋아요!',s:`브레이크등 ${R.shown}번 중 ${R.hit}번 성공`,v:'<div class="bigemo">👍</div>'})}};
+    howCond('A',true,0,()=>runTrial({cond:'A',block:0,key:'P'},afterPracticeA),(R.hit>=R.shown-1&&R.false<=2)?{t:'좋아요!',s:`브레이크등 ${R.shown}번 중 ${R.hit}번 성공`,v:'<div class="bigemo">👍</div>'}:{t:'브레이크등 연습 끝',s:`${R.shown}번 중 ${R.hit}번 성공 · 본 실험에서는 <b>켜졌을 때만</b> 바로 Space`,v:'<div class="bigemo">🚦</div>'})}};
   loop();
 }
 const QUIZ={
@@ -758,7 +758,7 @@ function afterTrial(){
 let reVals=[];
 function reStage(cond){
   reVals=[null,null,null];$('btnRe').disabled=true;
-  $('reTitle').textContent=`방금 쓴 ${cond==='A'?'A 영상 화면':'B 아이콘 화면'}에 대해`;
+  $('reTitle').textContent=`방금 쓴 ${cond==='A'?'영상 화면':'아이콘 화면'}에 대해`;
   $('reBox').innerHTML=RE_ITEMS.map((q,i)=>`<div><p>${i+1}. ${q}</p><div class="scale" data-i="${i}">${[1,2,3,4,5,6,7].map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div><div class="ends"><span>전혀 아니다</span><span>매우 그렇다</span></div></div>`).join('');
   $('btnRe').onclick=()=>{
     P['re_'+cond]=reVals.slice();send('block'+S.plan[S.b].block);
@@ -886,12 +886,15 @@ function send(stage,onTry){
   if(fin)pendingAdd(body);
   return deliver(body,fin?4:2,onTry).then(r=>{if(r.ok&&fin)pendingDel(body);if(!r.ok)console.warn('send fail',stage,r.err);return r.ok});
 }
-function guardUnload(on){window.onbeforeunload=on?(e=>{e.preventDefault();e.returnValue='';return ''}):null}
+function guardUnload(on){window.onbeforeunload=on?(e=>{e.preventDefault();e.returnValue='';return ''}):null;
+  if(on&&!history.state?.trap){try{history.pushState({trap:1},'')}catch(e){}}window.__trapOn=on}
+window.addEventListener('popstate',()=>{if(!window.__trapOn)return;try{history.pushState({trap:1},'')}catch(e){}
+  const f=$('fb');if(f&&!$('vTrial').classList.contains('hide')){f.textContent='실험 중에는 뒤로 갈 수 없어요';f.style.opacity=1;clearTimeout(f._t);f._t=setTimeout(()=>f.style.opacity=0,1500)}});
 function busy(on,t,sub){$('busy').classList.toggle('hide',!on);if(t)$('busyT').textContent=t;if(sub)$('busyS').textContent=sub}
 function sendFinal(){
   const st=$('sendState');
   ['btnResend','btnSave','btnCopy'].forEach(x=>$(x).classList.add('hide'));
-  if(!SUBMIT_URL){showType();st.textContent='테스트 모드(서버 주소 없음): 서버로 보내지 않았습니다. 아래 결과를 확인하세요.';$('btnSave').classList.remove('hide');$('btnCopy').classList.remove('hide');return}
+  if(!SUBMIT_URL){guardUnload(false);showType();st.textContent='테스트 모드(서버 주소 없음): 서버로 보내지 않았습니다. 아래 결과를 확인하세요.';$('btnSave').classList.remove('hide');$('btnCopy').classList.remove('hide');return}
   guardUnload(true);
   st.textContent='기록을 보내는 중입니다… 창을 닫지 마세요.';busy(true,'기록을 보내는 중입니다','창을 닫지 말고 잠시만 기다려 주세요.');
   send('final',(i,n)=>{if(i>1){st.textContent=`연결이 불안정해 다시 보내는 중입니다 (${i}/${n})… 창을 닫지 마세요.`;busy(true,'다시 보내는 중입니다',`연결이 불안정합니다 (${i}/${n}). 창을 닫지 마세요.`)}}).then(ok=>{
