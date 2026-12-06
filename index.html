@@ -42,15 +42,15 @@ ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
 #roadMask{position:absolute;left:0;right:0;top:0;height:61.5%;background:#0d0f12;display:none;z-index:2}
 #roadMask span{position:absolute;left:50%;top:55%;transform:translateX(-50%);color:#3a414b;font-size:clamp(12px,1.3vw,18px)}
 #bui{position:absolute;inset:0;display:none;background:#151b22}
-.sbar{position:absolute;left:0;right:0;top:0;height:20%;display:flex;align-items:center;justify-content:space-between;padding:0 3%;background:#0e1217;border-bottom:1px solid #222a33}
-.sbar .clock{font-size:8cqh;color:var(--mute)}
-.icons{width:25%;display:flex;justify-content:space-between}
+.sbar{position:absolute;left:0;right:0;top:0;height:30%;display:flex;align-items:center;justify-content:space-between;padding:0 3%;background:#0e1217;border-bottom:1px solid #222a33}
+.sbar .clock{font-size:11cqh;color:var(--mute)}
+.icons{width:50%;display:flex;justify-content:space-between}
 .ic{color:#6b7684;display:grid;place-items:center}
-.ic svg{width:12cqh;height:12cqh}
-#display .ic svg{width:13cqh;height:13cqh}
+.ic svg{width:22cqh;height:22cqh}
+#display .ic svg{width:24cqh;height:24cqh}
 .ic.alert{color:var(--amb)}.ic.blink{animation:bl .5s 4}
 @keyframes bl{50%{opacity:.1}}
-.map{position:absolute;left:3%;right:3%;top:26%;bottom:6%;border-radius:6px;background:#1b232c;overflow:hidden}
+.map{position:absolute;left:3%;right:3%;top:36%;bottom:6%;border-radius:6px;background:#1b232c;overflow:hidden}
 .map i{position:absolute;background:#232b35;border-radius:3px}
 #done{position:absolute;left:calc((1095 - 46) / 1690 * 100%);top:calc((690 - 46) / 780 * 100%);width:calc(92 / 1690 * 100%);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:#e9edf2;color:#0b0d10;border:5px solid #3a3f46;font-weight:700;font-size:clamp(12px,1.4vw,22px)}
 #done:disabled{opacity:.5}
@@ -61,6 +61,7 @@ ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
 .key{display:inline-block;min-width:2.2em;padding:0 8px;border:1px solid #556;border-bottom-width:3px;border-radius:6px;background:#1d2229;font-size:.9em;text-align:center}
 .legend{display:flex;gap:18px;align-items:center;margin:10px 0;flex-wrap:wrap}
 .legend .ic svg{width:40px;height:40px}
+.legend3{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.legend3>div{text-align:center}.legend3 .ic svg{width:52px;height:52px}.legend3 b{display:block;font-size:15px;margin-top:4px}.legend3 .lgx{font-size:13px;color:var(--mute);margin-left:10px}.legend3 .lgx .ic svg{width:30px;height:30px}
 .lg{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--mute)}
 .demo{container-type:size;position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
 table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
@@ -320,7 +321,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
     </div>
     <div id="blank"></div>
   </div>
-  <div id="roadMask"><span>중앙 화면을 보는 중 · 도로가 보이지 않습니다</span></div>
+  <div id="roadMask"><span>중앙 화면을 보는 중 · 앞이 보이지 않습니다</span></div>
   <button id="done" disabled>확인</button>
   <span class="pill" id="trialInfo"></span>
   <span id="fb"></span><span id="keyTip">브레이크등 → <b>스페이스바</b> · 중앙 화면 보기 → <b>↓ 누르고 있기</b> · 아이 상태 변화 → <b>Enter</b></span>
@@ -332,9 +333,10 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-06l-back';
+const VERSION='2026-12-06m-final';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
+const GLANCE_TRANS=300;       // 시선 이동 시간: ↓를 누른 뒤 0.3초 지나야 화면이 보이고, 손을 뗀 뒤 0.3초 지나야 도로가 다시 보임(연타 방지)
 const SIG_MIN=3000,SIG_MAX=6000,SIG_WIN=1500; // 도로 신호: 3~6초 간격, 1.5초 안에 탭
 const TIMEOUT=20000;
 const DELAY_MIN=6000,DELAY_MAX=15000; // 평상시 주행 구간: 6~15초 뒤 사건 발생(시도마다 무작위, 참여자 번호로 고정)             // 사건 후 응답이 없으면 20초에 자동 종료
@@ -387,7 +389,7 @@ function gGlance(cond){const scr=cond==='A'?`<rect x="196" y="70" width="104" he
   return `<div class="gc"><svg viewBox="0 0 320 236"><rect x="10" y="6" width="300" height="56" rx="8" fill="#7c8b6d"/><rect x="134" y="20" width="52" height="30" rx="6" fill="#2e3a4a"/>
   <rect class="gl-road" x="10" y="6" width="300" height="56" rx="8" fill="#0d0f12"/><rect x="10" y="66" width="300" height="62" rx="8" fill="#17191c"/>${scr}
   <rect class="gl-scr" x="196" y="70" width="104" height="52" rx="4" fill="#000"/>
-  <g transform="translate(0,132)">${kbBase('','gl-key','')}</g></svg><b>↓ 누르고 있는 동안만 화면이 보여요</b><span>그동안 도로는 가려집니다 · 한 번에 최대 1.5초</span></div>`}
+  <g transform="translate(0,132)">${kbBase('','gl-key','')}</g></svg><b>↓를 꾹 누르고 있으면 화면이 보여요</b><span>그동안 앞은 가려집니다 · 한 번에 최대 1.5초<br>짧게 톡 누르면 화면이 켜지기 전에 꺼져요</span></div>`}
 function gEnter(cond){const top=cond==='A'?`<rect x="90" y="10" width="140" height="80" rx="6" fill="#3b4652"/><circle cx="160" cy="38" r="14" fill="#c99a7a"/><rect x="142" y="54" width="36" height="30" rx="6" fill="#33465e"/><path d="M146 60 L174 80" stroke="#ff9f1c" stroke-width="4" class="brk"/>`:
   `<rect x="90" y="10" width="140" height="80" rx="6" fill="#151b22"/><circle cx="130" cy="50" r="12" fill="#6b7684"/><circle class="ic-anim" cx="160" cy="50" r="12"/><circle cx="190" cy="50" r="12" fill="#6b7684"/>`;
   return `<div class="gc"><svg viewBox="0 0 320 210">${top}<g transform="translate(0,104)">${kbBase('','','en-key')}</g></svg><b>아이 상태가 바뀌면 → Enter</b><span>${cond==='A'?'영상에는 알림이 없어요':'주황색 아이콘 + 알림음 1번'} · 그다음 숫자 1~5로 답 고르기</span></div>`}
@@ -490,7 +492,7 @@ function showPref(){
 }
 $('prefScale').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefVal=+b.dataset.v;$('prefScale').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('btnPref').disabled=false};
 $('btnPref').onclick=()=>{
-  if(prefStage==='pre'){P.pref_pre=prefVal;buildPlan();S.stage='road';howRoad()}
+  if(prefStage==='pre'){P.pref_pre=prefVal;buildPlan();S.stage='road';howIntro()}
   else{P.pref_post=prefVal;send('pref_post');openIdx=0;showOpen()}
 };
 
@@ -501,16 +503,40 @@ function buildPlan(){
 
 /* ===== 5. 안내와 연습 ===== */
 function legendHTML(){return `<div class="legend"><div class="lg"><div class="ic">${SVG.icBelt}</div>회색 = 변화 없음</div><div class="lg"><div class="ic alert">${SVG.icBelt}</div>주황 + 깜빡임 + 알림음<br>= 상태 바뀜</div></div>`}
+function povSVG(){return `<svg viewBox="0 0 640 300" style="width:100%;height:auto;display:block;border-radius:12px;background:#0c0d0f">
+  <rect x="0" y="0" width="640" height="180" fill="#7c8b6d"/><polygon points="250,180 390,180 345,60 295,60" fill="#5d6858"/>
+  <rect x="285" y="70" width="70" height="40" rx="7" fill="#2e3a4a"/><rect x="291" y="94" width="14" height="7" rx="2" fill="#ff3b30"/><rect x="335" y="94" width="14" height="7" rx="2" fill="#ff3b30"/>
+  <rect x="0" y="180" width="640" height="120" fill="#1d2024"/><circle cx="300" cy="330" r="110" fill="none" stroke="#2b2f34" stroke-width="18"/>
+  <rect x="440" y="195" width="150" height="85" rx="6" fill="#08090a" stroke="#4a5059" stroke-width="2"/><rect x="448" y="203" width="134" height="69" rx="3" fill="#3b4652"/>
+  <circle cx="515" cy="228" r="10" fill="#c99a7a"/><rect x="502" y="240" width="26" height="24" rx="5" fill="#33465e"/>
+  <g font-family="sans-serif" font-size="17" font-weight="700" fill="#fff"><rect x="12" y="12" width="250" height="34" rx="8" fill="rgba(0,0,0,.6)"/><text x="24" y="35">① 앞유리: 앞차 브레이크등</text>
+  <rect x="380" y="140" width="250" height="34" rx="8" fill="rgba(0,0,0,.6)"/><text x="392" y="163">② 중앙 화면: 뒷좌석 아이</text></g></svg>`}
+function howIntro(){
+  $('howTitle').textContent='무엇을 하는 실험인가요?';
+  $('howBody').innerHTML=`<p>지금부터 <b>운전석에 앉아 있다</b>고 생각해 주세요. 뒷좌석에는 아이가 타고 있고, 오른쪽 <b>중앙 화면</b>으로 아이 상태를 확인할 수 있습니다.</p>
+  ${povSVG()}
+  <ol style="line-height:1.7;margin-top:14px">
+   <li><b>운전이 먼저입니다.</b> 평소에는 앞을 보다가, 앞차 <b style="color:#ff6b61">브레이크등</b>이 켜지면 바로 <span class="key">Space</span>를 누르세요.</li>
+   <li><b>아이가 궁금하면 <span class="key">↓</span>를 꾹 누르세요.</b> 누르는 동안 중앙 화면이 보이고, 그동안 <b>앞은 보이지 않습니다.</b> 실제로 눈을 돌릴 때처럼 화면이 켜지기까지 잠깐 걸리고, 손을 떼도 앞이 다시 보이기까지 잠깐 걸립니다.</li>
+   <li><b>아이 상태가 바뀌면 <span class="key">Enter</span>.</b> 그다음 무엇이 바뀌었는지 숫자 <span class="key">1</span>~<span class="key">5</span>로 고릅니다.</li>
+  </ol>
+  <div class="warn" style="margin-top:12px">아무 일도 일어나지 않는 장면도 있습니다. 그때는 기다리면 저절로 넘어갑니다.</div>
+  <p class="mute small" style="margin-top:12px">먼저 3단계로 연습합니다: ① 브레이크등 → ② A 영상 화면 → ③ B 아이콘 화면</p>`;
+  $('btnHow').textContent='연습 시작';$('btnHow').onclick=()=>{$('btnHow').textContent='시작';howRoad()};show('vHow');
+}
 function howRoad(){
   $('howTitle').textContent='연습 1 · 브레이크등';
-  $('howBody').innerHTML=`<div class="gd">${gBrake()}</div><p class="mute small">15초 동안 브레이크등 반응만 연습합니다.</p>`;
+  $('howBody').innerHTML=`<p>앞차 <b style="color:#ff6b61">브레이크등</b>이 켜지면 <b>최대한 빨리</b> 왼손으로 <span class="key">Space</span>를 누르세요. 켜지지 않았을 때 누르면 기록에 남습니다.</p><div class="gd">${gBrake()}</div><p class="mute small">15초 동안 브레이크등 반응만 연습합니다. 중앙 화면은 아직 쓰지 않습니다.</p>`;
   $('btnHow').onclick=()=>runRoadPractice();show('vHow');
 }
 
 function howCond(cond,practice,block){
   const A=cond==='A';
   $('howTitle').textContent=practice?`연습 ${A?2:3} · ${A?'A 영상 화면':'B 아이콘 화면'}`:`${block}번째 판 · ${A?'A 영상 화면':'B 아이콘 화면'}`;
-  let h=`<div class="steps"><span>① 브레이크등 → Space</span><span>② 아이 확인 → ↓ 누르고 있기</span><span>③ 상태 변화 → Enter</span></div><div class="gd">${gBrake()}${gGlance(cond)}${gEnter(cond)}</div>`;
+  const intro=A?`<p><b>A 화면</b>에는 뒷좌석 카메라 영상이 그대로 나옵니다. <b>알림은 없습니다.</b> ↓로 화면을 보면서 아이 모습이 바뀌는지 직접 보고 판단하세요.</p>`
+   :`<p><b>B 화면</b>은 오른쪽 위 <b>아이콘 3개</b>로 아이 상태를 알려 줍니다. 상태가 바뀌면 해당 아이콘이 <b style="color:var(--amb)">주황색</b>으로 깜빡이고 알림음이 한 번 울립니다.</p>
+   <div class="legend3">${[['icBelt','벨트'],['icPose','자세'],['icSleep','수면']].map(([k,n])=>`<div><div class="ic">${SVG[k]}</div><b>${n}</b></div>`).join('')}<div class="lgx"><div class="ic">${SVG.icBelt}</div>회색 = 변화 없음</div><div class="lgx"><div class="ic alert">${SVG.icBelt}</div>주황 = 상태 바뀜</div></div>`;
+  let h=intro+`<div class="steps"><span>① 브레이크등 → Space</span><span>② 아이 확인 → ↓ 누르고 있기</span><span>③ 상태 변화 → Enter</span></div><div class="gd">${gBrake()}${gGlance(cond)}${gEnter(cond)}</div>`;
   if(!A)h+=`<button id="btnDemo" style="width:100%">🔔 아이콘 알림 예시 보기</button><div class="demo hide" id="demoBox"><div style="position:absolute;inset:0;background:linear-gradient(#1a2028,#11151b)"><div class="sbar"><span class="clock">14:32</span><div class="icons"><div class="ic" id="dB">${SVG.icBelt}</div><div class="ic">${SVG.icPose}</div><div class="ic">${SVG.icSleep}</div></div></div></div></div>`;
   if(practice)h+=`<div class="warn" style="margin-top:12px"><b>연습 장면에서는 아무 일도 일어나지 않습니다.</b> ↓로 화면을 몇 번 확인해 보고, <b>Enter는 누르지 마세요.</b> 10초 뒤 자동으로 끝납니다.</div>`;
   else h+=`<div class="warn" style="margin-top:12px">장면 5개. 언제 일이 생길지 모르고, <b>아무 일도 없는 장면도 있습니다</b>(그때는 기다리면 자동으로 끝나요).</div>`;
@@ -527,9 +553,9 @@ function roadReset(){Object.assign(R,{on:false,sigOn:false,shown:0,hit:0,miss:0,
 function roadStart(t){R.on=true;R.nextAt=t+SIG_MIN+Math.random()*(SIG_MAX-SIG_MIN)}
 function roadTick(t){
   if(!R.on)return;
-  if(R.sigOn&&G.on)R.sigGl=true;
+  if(R.sigOn&&G.blind)R.sigGl=true;
   if(R.sigOn&&t-R.sigT0>=SIG_WIN){R.sigOn=false;R.miss++;if(R.sigGl)R.missGl++;brake(false);R.nextAt=t+SIG_MIN+Math.random()*(SIG_MAX-SIG_MIN)}
-  if(!R.sigOn&&t>=R.nextAt){R.sigOn=true;R.sigT0=t;R.shown++;R.sigGl=G.on;brake(true)}
+  if(!R.sigOn&&t>=R.nextAt){R.sigOn=true;R.sigT0=t;R.shown++;R.sigGl=G.blind;brake(true)}
 }
 function roadStop(){R.on=false;if(R.sigOn){/* 진행 중이던 신호는 세지 않음 */R.sigOn=false;R.shown--}brake(false)}
 function roadPress(){
@@ -538,10 +564,11 @@ function roadPress(){
   else{R.false++;if(S.practice){const f=$('fb');f.textContent='브레이크등이 꺼져 있을 때 눌렀어요. 켜질 때만 눌러 주세요';f.style.opacity=1;clearTimeout(f._t);f._t=setTimeout(()=>f.style.opacity=0,1500)}}
 }
 /* ===== 자기주도 흘끗보기 ===== */
-const G={on:false,t:0,locked:false};
-function glanceOn(){const c=S.cur;if(!c||!c.t0||c.doneAt||G.on||G.locked)return;G.on=true;G.t=performance.now();$('blank').style.display='none';$('roadMask').style.display='block'}
+const G={on:false,t:0,locked:false,blind:false,showAt:0,unblindAt:0};
+function glanceOn(){const c=S.cur;if(!c||!c.t0||c.doneAt||G.on||G.locked)return;G.on=true;G.t=performance.now();G.blind=true;G.unblindAt=0;G.showAt=G.t+GLANCE_TRANS;$('roadMask').style.display='block'}
+function glanceTick(t){if(G.on&&G.showAt&&t>=G.showAt){G.showAt=0;$('blank').style.display='none'}if(!G.on&&G.unblindAt&&t>=G.unblindAt){G.unblindAt=0;G.blind=false;$('roadMask').style.display='none'}}
 function glanceOff(lock){if(!G.on)return;const c=S.cur,t=performance.now();G.on=false;if(lock)G.locked=true;
-  if(c&&c.t0)c.gl.push([G.t-c.t0,t-c.t0]);$('blank').style.display='block';$('roadMask').style.display='none'}
+  if(c&&c.t0)c.gl.push([G.t-c.t0,t-c.t0]);G.showAt=0;$('blank').style.display='block';G.unblindAt=t+GLANCE_TRANS}
 document.addEventListener('keyup',e=>{if(e.key===GLANCE_KEY){G.locked=false;glanceOff()}});
 window.addEventListener('blur',()=>glanceOff());
 document.addEventListener('keydown',e=>{
@@ -554,7 +581,7 @@ document.addEventListener('keydown',e=>{
 
 /* ===== 실행 루프 ===== */
 let raf=0,loopFn=null;
-function loop(){const t=performance.now();roadTick(t);if(loopFn)loopFn(t);raf=requestAnimationFrame(loop)}
+function loop(){const t=performance.now();glanceTick(t);roadTick(t);if(loopFn)loopFn(t);raf=requestAnimationFrame(loop)}
 function stopLoop(){cancelAnimationFrame(raf);loopFn=null}
 
 function runRoadPractice(){
@@ -579,6 +606,7 @@ function modal(html,btn,fn){$('mBody').innerHTML=html;$('mBtn').textContent=btn;
 function checkPractice(cond,next){
   const r=S.rows[S.rows.length-1];const issues=[];
   if(r.false_alarm)issues.push('<li><b>Enter를 눌렀습니다.</b> 이번 장면에는 아이에게 아무 일도 없었습니다. Enter는 <b>중앙 화면에서 아이 상태가 바뀐 게 보일 때만</b> 누릅니다. 아무 일도 없으면 기다리면 됩니다.</li>');
+  if(r.glance_short_n>=3)issues.push('<li><b>↓를 너무 짧게 눌렀어요.</b> 화면이 켜지기 전에 손을 떼면 아무것도 보이지 않습니다. 아이를 확인할 때는 <span class="key">↓</span>를 <b>꾹</b> 눌러 주세요.</li>');
   if(!r.glance_n)issues.push('<li><b>화면을 한 번도 보지 않았어요.</b> <span class="key">↓</span>를 누르고 있어야 화면이 보입니다.</li>');
   if(r.answer!=='none')issues.push('<li><b>아이 상태를 "변화 없음"이 아닌 다른 것으로 고르셨습니다.</b> 중앙 화면이 켜질 때마다 흘끗 보고 실제로 보인 대로 골라 주세요.</li>');
   if(r.sig_missed>1||r.false_taps>2)issues.push(`<li><b>브레이크등 반응:</b> ${r.sig_shown}번 중 ${r.sig_hit}번 맞췄고, 꺼져 있을 때 ${r.false_taps}번 눌렀습니다. 중앙 화면을 보는 동안에도 앞차를 놓치지 말고, <b>켜졌을 때만</b> 스페이스바를 눌러 주세요.</li>`);
@@ -605,7 +633,7 @@ function nextTrial(){const blk=S.plan[S.b];runTrial({cond:blk.cond,block:blk.blo
 function setIcons(){['icBelt','icPose','icSleep'].forEach(i=>$(i).className='ic')}
 function runTrial(spec,cb){
   const A=spec.cond==='A',sc=SC[spec.key],v=$('vid'),vi=$('vidIdle');
-  setIcons();G.on=false;G.locked=false;$('roadMask').style.display='none';$('blank').style.display='block';
+  setIcons();Object.assign(G,{on:false,locked:false,blind:false,showAt:0,unblindAt:0});$('roadMask').style.display='none';$('blank').style.display='block';
   const d=new Date();$('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const n=spec.block?S.plan[S.b].list.length:0;
   $('trialInfo').textContent=spec.block?`${spec.block}번째 판 · ${S.t+1} / ${n}`:'연습';
@@ -649,14 +677,14 @@ function runTrial(spec,cb){
 function finishTrial(timeout){
   const c=S.cur;if(!c||c.doneAt)return;
   glanceOff();const tr=performance.now();c.doneAt=tr;c.stageW=Math.round($('stage').getBoundingClientRect().width);stopLoop();roadStop();
-  $('vid').pause();$('vidIdle').pause();$('vidIdle').onended=null;$('blank').style.display='none';$('roadMask').style.display='none';
+  $('vid').pause();$('vidIdle').pause();$('vidIdle').onended=null;Object.assign(G,{on:false,blind:false,showAt:0,unblindAt:0});$('blank').style.display='none';$('roadMask').style.display='none';
   const x=tr-c.t0,hasEv=c.ev!=null,e=c.evAbs;
   c.timeout=timeout?1:0;c.rtTotal=x/1000;c.falseAlarm=(!hasEv&&!timeout)?1:0;
   const cueAbs=(hasEv&&e!=null)?e-(c.ev-c.cue)*1000:null; // 전조 동작이 보이기 시작한 시점
   c.early=hasEv&&(e==null||x<cueAbs)?1:0; // 전조 이전 응답 = 예측 응답
   c.rtEv=(!hasEv||e==null)?null:(x-e)/1000;
   const gl=c.gl,sum=a=>a.reduce((p,q)=>p+q,0);
-  c.glN=gl.length;c.glTot=sum(gl.map(([a,b])=>b-a))/1000;c.glMax=gl.length?Math.max(...gl.map(([a,b])=>b-a))/1000:0;
+  c.glN=gl.length;c.glShort=gl.filter(([a,b])=>b-a<GLANCE_TRANS).length;c.glTot=sum(gl.map(([a,b])=>b-a))/1000;c.glMax=gl.length?Math.max(...gl.map(([a,b])=>b-a))/1000:0;
   const split=(hasEv&&e!=null&&x>e)?e:x;c.glPre=overlap(gl,0,split)/1000;c.preWin=split;c.glPost=(hasEv&&e!=null)?overlap(gl,e,x)/1000:null;
   c.glPreRate=split>0?c.glPre*1000/split:null;c.glNPost=(hasEv&&e!=null)?gl.filter(([a,b])=>b>e).length:null;
   const fg=(hasEv&&e!=null)?gl.find(([a,b])=>b>e):null;c.glFirstAfterEv=fg?Math.max(0,fg[0]-e)/1000:null;
@@ -672,7 +700,7 @@ $('opts').onclick=ev=>{
   c.answer=b.dataset.k;c.correct=c.answer===c.ans?1:0;
   const row={pid:P.pid,order:P.order,block:c.block,cond:c.cond,trial:c.block?S.t+1:0,scenario:c.key,event_s:c.evAbs==null?null:+(c.evAbs/1000).toFixed(3),pre_delay_s:c.delay/1000,
     cue_s:(c.evAbs==null||c.cue==null)?null:+((c.evAbs-(c.ev-c.cue)*1000)/1000).toFixed(3),trial_type:c.type,
-    glance_n:c.glN,glance_total_s:+c.glTot.toFixed(3),glance_max_s:+c.glMax.toFixed(3),glance_pre_s:+c.glPre.toFixed(3),pre_window_s:+(c.preWin/1000).toFixed(3),glance_pre_rate:c.glPreRate==null?null:+c.glPreRate.toFixed(4),
+    glance_n:c.glN,glance_short_n:c.glShort,glance_total_s:+c.glTot.toFixed(3),glance_max_s:+c.glMax.toFixed(3),glance_pre_s:+c.glPre.toFixed(3),pre_window_s:+(c.preWin/1000).toFixed(3),glance_pre_rate:c.glPreRate==null?null:+c.glPreRate.toFixed(4),
     glance_post_s:c.glPost==null?null:+c.glPost.toFixed(3),glance_n_post:c.glNPost,first_glance_after_event_s:c.glFirstAfterEv==null?null:+c.glFirstAfterEv.toFixed(3),glances:c.gl.map(([a,b])=>Math.round(a)+'-'+Math.round(b)).join(' '),rt_from_event_s:c.rtEv==null?null:+c.rtEv.toFixed(3),rt_total_s:+c.rtTotal.toFixed(3),
     early:c.early,timeout:c.timeout,false_alarm:c.falseAlarm,answer:c.answer,correct:c.correct,
     sig_shown:c.road.shown,sig_hit:c.road.hit,sig_missed:c.road.miss,sig_missed_while_glancing:c.road.missGl,false_taps:c.road.false,brake_rt_ms:c.road.rt,hidden_ms:Math.round(c.hidden),stage_w:c.stageW,fullscreen:document.fullscreenElement?1:0,
