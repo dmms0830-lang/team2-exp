@@ -33,6 +33,11 @@ ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
 #prefScale button.dot.l i{border-color:#4fb3bf}#prefScale button.dot.r i{border-color:#a78bfa}
 #prefScale button.dot:hover i{transform:scale(1.08)}
 #prefScale button.dot.on i{transform:scale(1.12);box-shadow:0 0 0 4px rgba(255,255,255,.12)}#prefScale button.dot.l.on i{background:#4fb3bf}#prefScale button.dot.r.on i{background:#a78bfa}#prefScale button.dot.m.on i{background:#9aa4b1}
+#reBox .scale{align-items:center;gap:0}#reBox button.dot{background:none;border:none;min-height:60px;display:grid;place-items:center;cursor:pointer}
+#reBox button.dot i{display:block;width:var(--d);height:var(--d);border-radius:50%;border:2.5px solid #7d8794;transition:transform .12s,background .12s}
+#reBox button.dot.l i{border-color:#8b95a5}#reBox button.dot.r i{border-color:#6ea8fe}#reBox button.dot:hover i{transform:scale(1.08)}
+#reBox button.dot.on i{transform:scale(1.12);box-shadow:0 0 0 4px rgba(255,255,255,.12)}#reBox button.dot.l.on i{background:#8b95a5}#reBox button.dot.r.on i{background:#6ea8fe}#reBox button.dot.m.on i{background:#9aa4b1}
+#reBox .ends span:last-child{color:#6ea8fe}
 #prefScale+.ends span:first-child{color:#4fb3bf}#prefScale+.ends span:last-child{color:#a78bfa}
 .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;gap:8px}.ends span:last-child{text-align:right}
 .opts{display:grid;gap:10px}.opts button{min-height:58px;font-size:17px;text-align:left}
@@ -259,7 +264,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 <!-- reassurance -->
 <section id="vReassure" class="panel hide">
   <h2 id="reTitle"></h2>
-  <p class="mute small">방금 쓴 화면만 떠올리고 답해 주세요. 1 = 전혀 아니다, 7 = 매우 그렇다</p>
+  <p class="mute small">방금 쓴 화면만 떠올리고, 가까운 쪽 원을 골라 주세요.</p>
   <div id="reBox" class="stack"></div>
   <div class="btnrow"><button class="pri" id="btnRe" disabled>다음</button></div>
 </section>
@@ -360,7 +365,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-06w-prefdots';
+const VERSION='2026-12-06x-dots';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
 const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
@@ -775,7 +780,7 @@ let reVals=[];
 function reStage(cond){
   reVals=[null,null,null];$('btnRe').disabled=true;
   $('reTitle').textContent=`방금 쓴 ${cond==='A'?'영상 화면':'아이콘 화면'}에 대해`;
-  $('reBox').innerHTML=RE_ITEMS.map((q,i)=>`<div><p>${i+1}. ${q}</p><div class="scale" data-i="${i}">${[1,2,3,4,5,6,7].map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div><div class="ends"><span>전혀 아니다</span><span>매우 그렇다</span></div></div>`).join('');
+  $('reBox').innerHTML=RE_ITEMS.map((q,i)=>`<div><p>${i+1}. ${q}</p><div class="scale" data-i="${i}">${[1,2,3,4,5,6,7].map(v=>`<button data-v="${v}" class="dot ${v<4?'l':v>4?'r':'m'}" aria-label="${['전혀 아니다','아니다','약간 아니다','보통이다','약간 그렇다','그렇다','매우 그렇다'][v-1]}"><i style="--d:${[46,36,28,20,28,36,46][v-1]}px"></i></button>`).join('')}</div><div class="ends"><span>전혀 아니다</span><span style="text-align:center">보통</span><span>매우 그렇다</span></div></div>`).join('');
   $('btnRe').onclick=()=>{
     P['re_'+cond]=reVals.slice();send('block'+S.plan[S.b].block);
     if(S.b+1<S.plan.length){S.b++;S.t=0;startBlock()}else{prefStage='post';showPref()}
