@@ -20,6 +20,8 @@ h1{font-size:23px;margin:0 0 8px;line-height:1.35}h2{font-size:20px;margin:0 0 1
 p{margin:0 0 12px}.mute{color:var(--mute)}.small{font-size:14px}
 .stack{display:grid;gap:10px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btnrow{display:flex;gap:10px;margin-top:18px}.btnrow>button{flex:1;min-height:56px;font-size:17px}
+.panel>.btnrow{position:sticky;bottom:0;z-index:3;margin:18px -20px -20px;padding:12px 20px 16px;background:linear-gradient(to top,var(--panel) 78%,transparent);border-radius:0 0 16px 16px}
+@media (max-height:780px){.tcard .vis{max-width:330px;margin-top:14px}.tcard h1{font-size:24px}.tcard .dots{margin-bottom:12px}.tcard .tag{margin-bottom:8px}.alertchip{margin-top:10px}}
 ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
 .chk{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#11151a}
 .chk input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#e9edf2}
@@ -208,7 +210,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
     <label class="chk"><input type="checkbox" data-c="sound"><span>울음소리가 나오고, 언제든 멈출 수 있음을 알아요</span></label>
     <label class="chk"><input type="checkbox" data-c="safety"><span>운전 중이 아니고, PC 앞에 앉아 있어요</span></label>
   </div>
-  <div class="btnrow"><button class="pri" id="btnConsent" disabled>동의하고 시작</button></div>
+  <div class="btnrow"><button class="pri" id="btnConsent" disabled>↓ 아래 동의 항목을 체크해 주세요</button></div>
 </section>
 
 <!-- 2. device & posture -->
@@ -371,7 +373,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-07ad-alertchip';
+const VERSION='2026-12-07af-fit';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
 const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
@@ -495,7 +497,7 @@ $('btnPick').onclick=()=>{initParticipant($('pickId').value);startConsent()};
 
 /* ===== 1. 동의 ===== */
 function startConsent(){$('cPid').textContent=P.pid;show('vConsent')}
-$('consentBox').onchange=()=>{const all=[...document.querySelectorAll('#consentBox input')].every(x=>x.checked);$('btnConsent').disabled=!all;$('consentAll').checked=all};
+$('consentBox').onchange=()=>{const all=[...document.querySelectorAll('#consentBox input')].every(x=>x.checked);$('btnConsent').disabled=!all;$('btnConsent').textContent=all?'동의하고 시작':'↓ 아래 동의 항목을 체크해 주세요';$('consentAll').checked=all};
 $('consentAll').onchange=e=>{document.querySelectorAll('#consentBox input').forEach(x=>x.checked=e.target.checked);$('consentBox').onchange()};
 $('btnConsent').onclick=()=>{
   P.consent=[...document.querySelectorAll('#consentBox input')].map(x=>x.dataset.c).join('|');P.consent_at=now();
@@ -592,24 +594,6 @@ function howIntro(){
     {tag:'연습 1 / 3',t:'먼저 브레이크등만<br>15초 연습해요',s:'켜졌을 때만 Space',v:svOnly(gBrake())}
   ],()=>runRoadPractice(),'연습 시작');
 }
-function howIntroOld(){
-  $('howTitle').textContent='무엇을 하는 실험인가요?';
-  $('howBody').innerHTML=`<p>지금부터 <b>운전석에 앉아 있다</b>고 생각해 주세요. 뒷좌석에는 아이가 타고 있고, 오른쪽 <b>중앙 화면</b>으로 아이 상태를 확인할 수 있습니다.</p>
-  ${povSVG()}
-  <ol style="line-height:1.7;margin-top:14px">
-   <li><b>운전이 먼저입니다.</b> 평소에는 앞을 보다가, 앞차 <b style="color:#ff6b61">브레이크등</b>이 켜지면 바로 <span class="key">Space</span>를 누르세요.</li>
-   <li><b>아이가 궁금하면 <span class="key">↓</span>를 꾹 누르세요.</b> 누르는 동안 중앙 화면이 보이고, 그동안 <b>앞은 보이지 않습니다.</b> 실제로 눈을 돌릴 때처럼 화면이 켜지기까지 잠깐 걸리고, 손을 떼도 앞이 다시 보이기까지 잠깐 걸립니다.</li>
-   <li><b>아이 상태가 바뀌면 <span class="key">Enter</span>.</b> 그다음 무엇이 바뀌었는지 숫자 <span class="key">1</span>~<span class="key">5</span>로 고릅니다.</li>
-  </ol>
-  <div class="warn" style="margin-top:12px">아무 일도 일어나지 않는 장면도 있습니다. 그때는 기다리면 저절로 넘어갑니다.</div>
-  <p class="mute small" style="margin-top:12px">먼저 3단계로 연습합니다: ① 브레이크등 → ② A 영상 화면 → ③ B 아이콘 화면</p>`;
-  $('btnHow').textContent='연습 시작';$('btnHow').onclick=()=>{$('btnHow').textContent='시작';howRoad()};show('vHow');
-}
-function howRoad(){
-  $('howTitle').textContent='연습 1 · 브레이크등';
-  $('howBody').innerHTML=`<p>앞차 <b style="color:#ff6b61">브레이크등</b>이 켜지면 <b>최대한 빨리</b> 왼손으로 <span class="key">Space</span>를 누르세요. 켜지지 않았을 때 누르면 기록에 남습니다.</p><div class="gd">${gBrake()}</div><p class="mute small">15초 동안 브레이크등 반응만 연습합니다. 중앙 화면은 아직 쓰지 않습니다.</p>`;
-  $('btnHow').onclick=()=>runRoadPractice();show('vHow');
-}
 
 function howCond(cond,practice,block,start,pre){
   const A=cond==='A';const tag=practice?`연습 ${A?2:3} / 3`:`${block}번째 판 / 2`;
@@ -665,6 +649,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&inTrial){e.preventDefault();if(!$('done').disabled&&!e.repeat)$('done').click();return}
   if(!$('vAnswer').classList.contains('hide')&&/^[1-5]$/.test(e.key)){const bs=$('opts').querySelectorAll('button');bs[+e.key-1]&&bs[+e.key-1].click()}
 });
+/* 실험 키(Space·Enter·↓)가 안내 화면의 버튼을 대신 누르지 않게: 버튼은 마우스로만 */
+function keyGuard(e){if((e.code==='Space'||e.key==='Enter'||e.key===GLANCE_KEY)&&e.target&&e.target.closest&&e.target.closest('button')){e.preventDefault()}}
+document.addEventListener('keydown',keyGuard,true);document.addEventListener('keyup',keyGuard,true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)},true);
 
 /* ===== 실행 루프 ===== */
 let raf=0,loopFn=null;
