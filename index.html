@@ -333,10 +333,10 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-06m-final';
+const VERSION='2026-12-06n-final';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
-const GLANCE_TRANS=300;       // 시선 이동 시간: ↓를 누른 뒤 0.3초 지나야 화면이 보이고, 손을 뗀 뒤 0.3초 지나야 도로가 다시 보임(연타 방지)
+const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
 const SIG_MIN=3000,SIG_MAX=6000,SIG_WIN=1500; // 도로 신호: 3~6초 간격, 1.5초 안에 탭
 const TIMEOUT=20000;
 const DELAY_MIN=6000,DELAY_MAX=15000; // 평상시 주행 구간: 6~15초 뒤 사건 발생(시도마다 무작위, 참여자 번호로 고정)             // 사건 후 응답이 없으면 20초에 자동 종료
