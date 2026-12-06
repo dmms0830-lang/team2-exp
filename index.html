@@ -129,6 +129,9 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px
 @keyframes gr{0%,20%{opacity:0}22%,62%{opacity:.92}64%,100%{opacity:0}}
 .gl-scr{animation:gs 3s infinite}
 @keyframes gs{0%,20%{opacity:1}22%,62%{opacity:0}64%,100%{opacity:1}}
+.kid-a{animation:ka 3s infinite}@keyframes ka{0%,28%{opacity:1}30%,100%{opacity:0}}
+.kid-b{animation:kb 3s infinite}@keyframes kb{0%,28%{opacity:0}30%,100%{opacity:1}}
+.icc-anim{animation:iac 3s infinite}@keyframes iac{0%,25%{color:#6b7684}30%,100%{color:#ff9f1c}}
 .ic-anim{animation:ia 3s infinite}
 @keyframes ia{0%,25%{fill:#6b7684}30%,100%{fill:#ff9f1c}}
 .en-key{animation:ek 3s infinite}
@@ -366,7 +369,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-07z-bridge';
+const VERSION='2026-12-07aa-figures';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
 const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
@@ -404,6 +407,18 @@ function recStats(cond){
 }
 
 /* ===== 그림 안내 ===== */
+/* 아이 그림(영상 화면 미니어처)과 실제 아이콘 줄: 안내 그림에서 공통으로 씀 */
+function kid(x,y,w,h,mode){
+  const head=`<ellipse cx="80" cy="31" rx="12.5" ry="13.5" fill="#e7b896"/><path d="M67.5 29 Q68 16 80 16 Q92 16 92.5 29 Q88 22 80 22.5 Q72 22 67.5 29 Z" fill="#3b2a1f"/><ellipse cx="75.5" cy="32" rx="1.4" ry="1.7" fill="#2a1f18"/><ellipse cx="84.5" cy="32" rx="1.4" ry="1.7" fill="#2a1f18"/><path d="M76.5 37.5 Q80 40 83.5 37.5" stroke="#9a5a48" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+  const seat=`<rect x="18" y="8" width="124" height="82" fill="#57606b"/><path d="M48 90 L48 30 Q48 10 80 10 Q112 10 112 30 L112 90 Z" fill="#23272d"/><path d="M44 34 Q40 50 46 62 L54 60 L54 34 Z M116 34 Q120 50 114 62 L106 60 L106 34 Z" fill="#2c3137"/>`;
+  const body=`<path d="M62 90 L62 58 Q62 46 80 46 Q98 46 98 58 L98 90 Z" fill="#6fa3d6"/><path d="M62 60 Q55 68 60 78 M98 60 Q105 68 100 78" stroke="#6fa3d6" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="79" r="3" fill="#e7b896"/><circle cx="100" cy="79" r="3" fill="#e7b896"/>`;
+  const buckled=`<path d="M71 47 L76 70 M89 47 L84 70" stroke="#16181c" stroke-width="3.2" stroke-linecap="round"/><rect x="75" y="67" width="10" height="7" rx="1.5" fill="#c9ced6"/><path d="M80 74 L80 90" stroke="#16181c" stroke-width="3.2"/>`;
+  const loose=`<path d="M71 47 L74 66" stroke="#16181c" stroke-width="3.2" stroke-linecap="round"/><path d="M89 47 Q99 64 104 86" stroke="#16181c" stroke-width="3.2" fill="none" stroke-linecap="round"/><rect x="71" y="64" width="6" height="7" rx="1.5" fill="#c9ced6"/><rect x="99" y="82" width="7" height="6" rx="1.5" fill="#c9ced6"/><path d="M80 78 L80 90" stroke="#16181c" stroke-width="3.2"/><circle cx="96" cy="72" r="15" fill="none" stroke="#ff9f1c" stroke-width="2.5"/>`;
+  const straps=mode==='beltAnim'?`<g class="kid-a">${buckled}</g><g class="kid-b">${loose}</g>`:buckled;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#57606b"/><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="18 8 124 82" preserveAspectRatio="xMidYMid meet">${seat}${head}${body}${straps}</svg>`;}
+function icRow(x,y,size,gap,anim){const k=['icBelt','icPose','icSleep'];
+  return k.map((n,i)=>SVG[n].replace('<svg ',`<svg x="${x+i*(size+gap)}" y="${y}" width="${size}" height="${size}" class="${anim&&i===0?'icc-anim':''}" style="color:#6b7684" `)).join('');}
+
 const KEY=(x,y,w,label,cls)=>`<rect x="${x}" y="${y}" width="${w}" height="34" rx="6" class="kfill ${cls||''}"/><text x="${x+w/2}" y="${y+23}" class="ktx">${label}</text>`;
 function kbBase(sp,dn,en){ // 키보드 아래쪽 줄 그림: 스페이스(왼손) · ↓ · Enter(오른손)
   return `<rect x="4" y="4" width="312" height="96" rx="10" fill="#0b0d10" stroke="#2a313b"/>`+
@@ -417,15 +432,15 @@ function gBrake(){return `<div class="gc"><svg viewBox="0 0 320 210"><rect x="60
   <rect x="116" y="56" width="20" height="9" rx="3" fill="#5a1a18"/><rect x="184" y="56" width="20" height="9" rx="3" fill="#5a1a18"/>
   <g class="brk"><circle cx="126" cy="60" r="18" fill="#ff3b30" opacity=".45"/><circle cx="194" cy="60" r="18" fill="#ff3b30" opacity=".45"/><rect x="116" y="56" width="20" height="9" rx="3" fill="#ff3b30"/><rect x="184" y="56" width="20" height="9" rx="3" fill="#ff3b30"/></g>
   <g transform="translate(0,104)">${kbBase('kon','','')}</g></svg><b>빨간 브레이크등 → 바로 Space</b><span>켜졌을 때만 누르세요</span></div>`}
-function gGlance(cond){const scr=cond==='A'?`<rect x="196" y="70" width="104" height="52" rx="4" fill="#3b4652"/><circle cx="248" cy="88" r="9" fill="#c99a7a"/><rect x="236" y="98" width="24" height="20" rx="5" fill="#33465e"/>`:
-  `<rect x="196" y="70" width="104" height="52" rx="4" fill="#151b22"/><rect x="196" y="70" width="104" height="12" fill="#0e1217"/><circle cx="258" cy="76" r="3.5" fill="#6b7684"/><circle cx="272" cy="76" r="3.5" fill="#6b7684"/><circle cx="286" cy="76" r="3.5" fill="#6b7684"/>`;
+function gGlance(cond){const scr=cond==='A'?kid(196,70,104,52,'normal'):
+  `<rect x="196" y="70" width="104" height="52" rx="4" fill="#151b22"/><rect x="196" y="70" width="104" height="17" fill="#0e1217"/><text x="203" y="82" font-size="8" fill="#9aa4b1" font-family="sans-serif">14:32</text>${icRow(246,72,13,4,false)}<rect x="203" y="92" width="90" height="25" rx="3" fill="#1b232c"/>`;
   return `<div class="gc"><svg viewBox="0 0 320 236"><rect x="10" y="6" width="300" height="56" rx="8" fill="#7c8b6d"/><rect x="134" y="20" width="52" height="30" rx="6" fill="#2e3a4a"/>
   <rect class="gl-road" x="10" y="6" width="300" height="56" rx="8" fill="#0d0f12"/><rect x="10" y="66" width="300" height="62" rx="8" fill="#17191c"/>${scr}
   <rect class="gl-scr" x="196" y="70" width="104" height="52" rx="4" fill="#000"/>
   <g transform="translate(0,132)">${kbBase('','gl-key','')}</g></svg><b>↓를 꾹 누르고 있으면 화면이 보여요</b><span>그동안 앞은 가려집니다 · 한 번에 최대 1.5초<br>짧게 톡 누르면 화면이 켜지기 전에 꺼져요</span></div>`}
-function gEnter(cond){const top=cond==='A'?`<rect x="90" y="10" width="140" height="80" rx="6" fill="#3b4652"/><circle cx="160" cy="38" r="14" fill="#c99a7a"/><rect x="142" y="54" width="36" height="30" rx="6" fill="#33465e"/><path d="M146 60 L174 80" stroke="#ff9f1c" stroke-width="4" class="brk"/>`:
-  `<rect x="90" y="10" width="140" height="80" rx="6" fill="#151b22"/><circle cx="130" cy="50" r="12" fill="#6b7684"/><circle class="ic-anim" cx="160" cy="50" r="12"/><circle cx="190" cy="50" r="12" fill="#6b7684"/>`;
-  return `<div class="gc"><svg viewBox="0 0 320 210">${top}<g transform="translate(0,104)">${kbBase('','','en-key')}</g></svg><b>아이 상태가 바뀌면 → Enter</b><span>${cond==='A'?'영상에는 알림이 없어요':'주황색 아이콘 + 알림음 1번'} · 그다음 숫자 1~5로 답 고르기</span></div>`}
+function gEnter(cond){const top=cond==='A'?`<rect x="88" y="8" width="144" height="84" rx="7" fill="#0b0d10"/>${kid(92,12,136,76,'beltAnim')}`:
+  `<rect x="90" y="10" width="140" height="80" rx="6" fill="#151b22"/><rect x="90" y="10" width="140" height="26" rx="6" fill="#0e1217"/><text x="99" y="28" font-size="10" fill="#9aa4b1" font-family="sans-serif">14:32</text>${icRow(152,13,20,6,true)}<rect x="98" y="44" width="124" height="40" rx="4" fill="#1b232c"/>`;
+  return `<div class="gc"><svg viewBox="0 0 320 210">${top}<g transform="translate(0,104)">${kbBase('','','en-key')}</g></svg><b>아이 상태가 바뀌면 → Enter</b><span>${cond==='A'?'영상에는 알림이 없어요':'주황색 아이콘 + 알림음 1번'}<br>그다음 숫자 1~5로 답을 골라요</span></div>`}
 /* ===== 도구 ===== */
 const $=id=>document.getElementById(id);
 const VIEWS=['vPick','vNotPC','vBadLink','vConsent','vDevice','vElig','vInelig','vPref','vHow','vAnswer','vReassure','vOpen','vEnd'];
@@ -549,7 +564,7 @@ function povSVG(){return `<svg viewBox="0 0 640 300" style="width:100%;height:au
   <rect x="285" y="70" width="70" height="40" rx="7" fill="#2e3a4a"/><rect x="291" y="94" width="14" height="7" rx="2" fill="#ff3b30"/><rect x="335" y="94" width="14" height="7" rx="2" fill="#ff3b30"/>
   <rect x="0" y="180" width="640" height="120" fill="#1d2024"/><circle cx="300" cy="330" r="110" fill="none" stroke="#2b2f34" stroke-width="18"/>
   <rect x="440" y="195" width="150" height="85" rx="6" fill="#08090a" stroke="#4a5059" stroke-width="2"/><rect x="448" y="203" width="134" height="69" rx="3" fill="#3b4652"/>
-  <svg x="448" y="203" width="134" height="69" viewBox="18 8 124 82" preserveAspectRatio="xMidYMid slice"><rect x="18" y="8" width="124" height="82" fill="#57606b"/><path d="M48 88 L48 30 Q48 10 80 10 Q112 10 112 30 L112 88 Z" fill="#23272d"/><ellipse cx="80" cy="31" rx="12.5" ry="13.5" fill="#e7b896"/><path d="M67.5 29 Q68 16 80 16 Q92 16 92.5 29 Q88 22 80 22.5 Q72 22 67.5 29 Z" fill="#3b2a1f"/><ellipse cx="75.5" cy="32" rx="1.4" ry="1.7" fill="#2a1f18"/><ellipse cx="84.5" cy="32" rx="1.4" ry="1.7" fill="#2a1f18"/><path d="M62 88 L62 58 Q62 46 80 46 Q98 46 98 58 L98 88 Z" fill="#6fa3d6"/><path d="M71 47 L76 70 M89 47 L84 70" stroke="#16181c" stroke-width="3.2" stroke-linecap="round"/><rect x="75" y="67" width="10" height="7" rx="1.5" fill="#c9ced6"/></svg>
+  ${kid(448,203,134,69,"normal")}
   <g font-family="sans-serif" font-size="17" font-weight="700" fill="#fff"><rect x="12" y="12" width="160" height="34" rx="8" fill="rgba(0,0,0,.6)"/><text x="24" y="35">앞차 브레이크등</text>
   <rect x="455" y="146" width="120" height="34" rx="8" fill="rgba(0,0,0,.6)"/><text x="467" y="169">아이 화면</text></g></svg>`}
 const svOnly=h=>h.match(/<svg[\s\S]*<\/svg>/)[0];
