@@ -68,7 +68,7 @@ ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
 details.more{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#11151a}details.more summary{cursor:pointer;color:var(--mute);font-size:14px}details.more[open] summary{margin-bottom:8px}details.more h3{font-size:14px;margin:12px 0 4px}
 .chk.all{margin-bottom:8px;background:#1a2029}
 .abcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}.abcards>div{background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.abcards svg{width:100%;height:auto;display:block;margin-bottom:8px}.abcards b{display:block;font-size:16px}.abcards em{font-style:normal;font-size:13px;color:var(--mute)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.tiles>div{background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:12px}.tiles em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-bottom:4px}.tiles b{display:block;font-size:19px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.tiles>div{background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:12px}.tiles em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-bottom:4px}.tiles b{display:block;font-size:17px}
 .tcard{text-align:center;padding:6px 0 0}
 .tcard .dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}.tcard .dots i{width:7px;height:7px;border-radius:99px;background:#39414c}.tcard .dots i.on{width:22px;background:#e9edf2}
 .tcard .tag{display:inline-block;font-size:13px;color:var(--mute);background:#1f262f;border-radius:99px;padding:3px 12px;margin-bottom:12px}
@@ -351,7 +351,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-06p-toss2';
+const VERSION='2026-12-06q-toss2';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
 const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
@@ -372,13 +372,13 @@ const SVG={icBelt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const RE_ITEMS=['이 화면이면 운전 중 아이 상태를 안심하고 맡길 수 있다','이 화면만 보고 아이에게 문제가 있는지 알 수 있다','이 화면을 믿고 뒤를 돌아보지 않아도 되겠다'];
 const OPEN_QS=[
   p=>`처음에는 <b>${fmtPref(p.pref_pre)}</b>, 지금은 <b>${fmtPref(p.pref_post)}</b>를 고르셨습니다. 그렇게 ${p.pref_pre===p.pref_post?'그대로인':'달라진'} 이유를 말씀해 주세요.`,
-  ()=>'영상과 아이콘은 각각 어떤 장면에서 더 도움이 됐나요? 구체적인 장면을 들어 말씀해 주세요.',
+  ()=>'영상 화면과 아이콘 화면은 각각 어떤 장면에서 더 도움이 됐나요? 구체적인 장면을 들어 말씀해 주세요.',
   ()=>'아이가 우는 장면에서는 무엇을 보고, 또 무엇을 듣고 판단하셨나요?',
   /* 4·5: 본인 기록을 보여 주고 묻는 질문(회상 발화 대체). 정량 응답이 모두 끝난 뒤에만 나온다 */
   ()=>{const a=recStats('A'),b=recStats('B');
-    return `<div class="tiles"><div><em>화면 본 시간 · 장면당</em><b>A ${a.tot}초</b><b>B ${b.tot}초</b></div><div><em>아무 일 없을 때 본 비율</em><b>A ${a.pre}%</b><b>B ${b.pre}%</b></div></div>두 화면에서 중앙 화면을 본 방식이 이렇게 ${a.tot>b.tot?'A 영상에서 더 길었는데':a.tot<b.tot?'B 아이콘에서 더 길었는데':'비슷했는데'}, 각각 <b>무엇을 확인하려고</b> 보셨나요? 아무 일이 없을 때도 본 이유가 있다면 말씀해 주세요.`},
+    return `<div class="tiles"><div><em>화면 본 시간 · 장면당</em><b>영상 화면 ${a.tot}초</b><b>아이콘 화면 ${b.tot}초</b></div><div><em>아무 일 없을 때 본 비율</em><b>영상 화면 ${a.pre}%</b><b>아이콘 화면 ${b.pre}%</b></div></div>두 화면에서 중앙 화면을 본 방식이 이렇게 ${a.tot>b.tot?'영상 화면에서 더 길었는데':a.tot<b.tot?'아이콘 화면에서 더 길었는데':'비슷했는데'}, 각각 <b>무엇을 확인하려고</b> 보셨나요? 아무 일이 없을 때도 본 이유가 있다면 말씀해 주세요.`},
   ()=>{const a=recStats('A'),b=recStats('B');
-    return `<div class="tiles"><div><em>놓친 브레이크등</em><b>A ${a.miss} / ${a.shown}번</b><b>B ${b.miss} / ${b.shown}번</b></div><div><em>그중 화면 보다가 놓침</em><b>A ${a.missGl}번</b><b>B ${b.missGl}번</b></div></div>중앙 화면을 보는 동안 <b>도로를 놓칠까 봐 신경 쓰인 순간</b>이 있었나요? 어느 화면에서, 어떤 장면에서 그랬는지 구체적으로 말씀해 주세요.`}];
+    return `<div class="tiles"><div><em>놓친 브레이크등</em><b>영상 화면 ${a.miss} / ${a.shown}번</b><b>아이콘 화면 ${b.miss} / ${b.shown}번</b></div><div><em>그중 화면 보다가 놓침</em><b>영상 화면 ${a.missGl}번</b><b>아이콘 화면 ${b.missGl}번</b></div></div>중앙 화면을 보는 동안 <b>도로를 놓칠까 봐 신경 쓰인 순간</b>이 있었나요? 어느 화면에서, 어떤 장면에서 그랬는지 구체적으로 말씀해 주세요.`}];
 const OPEN_ORDER=[0,3,4,1,2]; // 화면에 나오는 순서: 선호 이유 → 기록 질문 2개 → 장면 → 울음
 function recStats(cond){
   const rows=S.rows.filter(r=>!r.practice&&r.cond===cond);
