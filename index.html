@@ -232,7 +232,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
   <p id="prefQ">출고할 때 기본으로 켜져 있는 화면으로, 둘 중 무엇을 더 원하시나요?</p>
   <p class="mute small" id="prefHint" style="margin-top:-4px">정답은 없어요. 지금 느낌대로 골라 주세요.</p>
   <div class="scale" id="prefScale"></div>
-  <div class="ends"><span>아이콘 화면을<br>강하게 원함</span><span style="text-align:center">0<br>비슷함</span><span>영상 화면을<br>강하게 원함</span></div>
+  <div class="ends"><span>아이콘 화면을<br>강하게 원함</span><span style="text-align:center">비슷함</span><span>영상 화면을<br>강하게 원함</span></div>
   <div class="btnrow"><button id="btnPrefBack" style="flex:0 0 30%">← 이전</button><button class="pri" id="btnPref" disabled>다음</button></div>
 </section>
 
@@ -353,7 +353,7 @@ details.res{margin-top:16px}details.res summary{cursor:pointer;color:var(--mute)
 (()=>{
 /* ===== 설정 ===== */
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyzwHhKO7gRGRRSB_07KIgDQuYnbgorNu2hUs5JJuKU_hvXmJOFhB3f56anUSqswZc/exec';            // 구글 Apps Script 웹앱 주소(…/exec). 비어 있으면 테스트 모드(전송 안 함). 주소가 있으면 ?test 링크도 서버의 TEST_ 탭으로 전송됨
-const VERSION='2026-12-06u-prefintro3';
+const VERSION='2026-12-06v-prefscale';
 const GLANCE_MAX=1500;          // 자기주도 흘끗보기: ↓를 누르는 동안만 중앙 화면 표시(도로는 가림), 1회 최대 1.5초(차폐 절차의 개방 시간)
 const GLANCE_KEY='ArrowDown';
 const GLANCE_TRANS=150;       // 시선 이동 시간: ↓를 누른 뒤 0.15초 지나야 화면이 보이고, 손을 뗀 뒤 0.15초 지나야 도로가 다시 보임(연타 방지)
@@ -423,7 +423,7 @@ function seeded(str){let h=1779033703^str.length;for(const c of str){h=Math.imul
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* 흘끗보기 구간 [시작,끝](ms, 장면 시작 기준)에서 a~b 사이에 겹치는 시간 */
 const overlap=(gl,a,b)=>gl.reduce((s,[g0,g1])=>s+Math.max(0,Math.min(g1,b)-Math.max(g0,a)),0);
-function fmtPref(v){if(v==null)return'-';if(v===0)return'중간(0)';return v<0?`아이콘 쪽 ${-v}`:`영상 쪽 ${v}`}
+function fmtPref(v){if(v==null)return'-';if(v===0)return'비슷함(0)';return v<0?`아이콘 쪽 ${-v}`:`영상 쪽 ${v}`}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 ['icBelt','icPose','icSleep'].forEach(k=>$(k).innerHTML=SVG[k]);
 
@@ -513,7 +513,7 @@ function showPref(){
   $('prefTitle').textContent=prefStage==='pre'?'써 보기 전, 첫인상을 알려 주세요':'두 화면을 모두 써 보셨습니다';
   $('prefIntro').classList.toggle('hide',prefStage!=='pre');
   $('prefQ').textContent=prefStage==='pre'?'출고할 때 기본으로 켜져 있는 화면으로, 둘 중 무엇을 더 원하시나요?':'직접 써 본 지금, 출고 기본 화면으로 둘 중 무엇을 더 원하시나요?';
-  $('prefScale').innerHTML=[-3,-2,-1,0,1,2,3].map(v=>`<button data-v="${v}">${v>0?'+'+v:v}</button>`).join('');
+  $('prefScale').innerHTML=[-3,-2,-1,0,1,2,3].map(v=>`<button data-v="${v}">${Math.abs(v)}</button>`).join('');
   $('btnPrefBack').classList.toggle('hide',prefStage!=='pre');
   if(prefStage==='pre'&&prefDraft!=null){prefVal=prefDraft;$('prefScale').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.v===prefVal));$('btnPref').disabled=false}
   show('vPref');
